@@ -22,7 +22,13 @@ export const env = {
 
   jwt: {
     secret: process.env.JWT_SECRET ?? '',
-    expiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
+    expiresIn: process.env.JWT_EXPIRES_IN ?? '1h',
+    // Falls back to the access secret with a distinct suffix so refresh tokens
+    // are still signed with a different key when a dedicated one isn't set.
+    refreshSecret:
+      process.env.JWT_REFRESH_SECRET ??
+      (process.env.JWT_SECRET ? `${process.env.JWT_SECRET}:refresh` : ''),
+    refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN ?? '30d',
   },
 
   firebase: {

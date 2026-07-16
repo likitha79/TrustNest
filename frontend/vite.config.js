@@ -12,4 +12,16 @@ export default defineConfig({
     port: 4173,
     host: true,
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Split heavy vendors so the main bundle stays lean and cacheable.
+        manualChunks: {
+          firebase: ['firebase/app', 'firebase/auth'],
+          react: ['react', 'react-dom', 'react-router-dom'],
+          motion: ['framer-motion'],
+        },
+      },
+    },
+  },
 });
