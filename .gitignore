@@ -1,10 +1,11 @@
 # Dependencies
 node_modules/
 
-# Environment
+# Environment (never commit real secrets — only .env.example is tracked)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+serviceAccountKey.json
 
 # Build output
 dist/

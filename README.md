@@ -151,6 +151,41 @@ Run the backend first (default `http://localhost:5000`), then the frontend
 
 ---
 
+## Environment Setup
+
+All configuration is loaded **only** from environment variables — no secrets are
+hardcoded anywhere in the codebase. Each workspace ships a committed
+`.env.example` listing every variable it needs; your real `.env` files are
+git-ignored and must never be committed.
+
+Create your local env files by copying the examples:
+
+```bash
+# Backend
+cp backend/.env.example backend/.env
+
+# Frontend
+cp frontend/.env.example frontend/.env
+```
+
+Then open each `.env` and fill in real values (see the tables below and the
+[Firebase setup](#firebase-setup) section). Notes:
+
+- `.gitignore` excludes `.env`, `.env.*`, and `serviceAccountKey.json`; only the
+  `*.env.example` templates are tracked.
+- **Firebase Admin (backend)** credentials are read from environment variables
+  (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`) — the
+  server does **not** read a JSON key file, so nothing needs to be committed.
+  When you download a service-account key from the Firebase console, copy the
+  three fields into `backend/.env` (wrap the private key in quotes, keeping the
+  `\n` escapes). If you prefer to keep the raw JSON on disk locally, save it as
+  `backend/serviceAccountKey.json` — it is already git-ignored — and copy its
+  values into `.env`.
+- The apps **fail-soft**: with variables missing they still boot and the landing
+  page renders; features that need a given integration simply stay disabled.
+
+---
+
 ## Environment Variables
 
 Never commit `.env` files. Copy the provided `.env.example` in each workspace.
