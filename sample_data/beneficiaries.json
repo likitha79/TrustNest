@@ -1,0 +1,20 @@
+[
+  {
+    "ownerId": "sample-user-001",
+    "fullName": "Ava Whitfield",
+    "relationship": "Spouse",
+    "email": "ava.whitfield@example.com",
+    "phone": "+1-202-555-0143",
+    "allocationPercentage": 60,
+    "isPrimary": true
+  },
+  {
+    "ownerId": "sample-user-001",
+    "fullName": "Noah Whitfield",
+    "relationship": "Son",
+    "email": "noah.whitfield@example.com",
+    "phone": "+1-202-555-0177",
+    "allocationPercentage": 40,
+    "isPrimary": false
+  }
+]

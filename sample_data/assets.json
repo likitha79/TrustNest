@@ -1,0 +1,62 @@
+[
+  {
+    "ownerId": "sample-user-001",
+    "category": "bank_account",
+    "institution": "Cascade National Bank",
+    "label": "Primary Checking",
+    "identifierMasked": "****4821",
+    "estimatedValue": 18450.75,
+    "currency": "USD",
+    "notes": "Salary is deposited here on the 1st of each month."
+  },
+  {
+    "ownerId": "sample-user-001",
+    "category": "investment",
+    "institution": "Meridian Wealth Partners",
+    "label": "Retirement Brokerage",
+    "identifierMasked": "****9017",
+    "estimatedValue": 132900.0,
+    "currency": "USD",
+    "notes": "Diversified index-fund portfolio."
+  },
+  {
+    "ownerId": "sample-user-001",
+    "category": "insurance",
+    "institution": "Everguard Life",
+    "label": "Term Life Policy",
+    "identifierMasked": "POL-****-2231",
+    "estimatedValue": 500000.0,
+    "currency": "USD",
+    "notes": "20-year term, renews 2038."
+  },
+  {
+    "ownerId": "sample-user-001",
+    "category": "loan",
+    "institution": "Harbor Point Mortgage",
+    "label": "Home Mortgage",
+    "identifierMasked": "****3355",
+    "estimatedValue": -212300.0,
+    "currency": "USD",
+    "notes": "Outstanding balance; auto-pay enabled."
+  },
+  {
+    "ownerId": "sample-user-001",
+    "category": "digital_wallet",
+    "institution": "PayNimbus",
+    "label": "Digital Wallet",
+    "identifierMasked": "ava.w@paynimbus",
+    "estimatedValue": 640.2,
+    "currency": "USD",
+    "notes": "Used for online subscriptions and transfers."
+  },
+  {
+    "ownerId": "sample-user-001",
+    "category": "subscription",
+    "institution": "StreamHive",
+    "label": "Family Streaming Plan",
+    "identifierMasked": "SUB-****-0099",
+    "estimatedValue": 0,
+    "currency": "USD",
+    "notes": "Recurring monthly charge of 19.99 USD."
+  }
+]

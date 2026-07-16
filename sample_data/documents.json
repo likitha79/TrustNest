@@ -1,0 +1,29 @@
+[
+  {
+    "ownerId": "sample-user-001",
+    "title": "Cascade National — Account Statement (Sample)",
+    "type": "statement",
+    "storageProvider": "cloudinary",
+    "fileUrl": "https://res.cloudinary.com/demo/raw/upload/sample/trustnest/checking-statement.pdf",
+    "fileFormat": "pdf",
+    "fileSizeBytes": 184320
+  },
+  {
+    "ownerId": "sample-user-001",
+    "title": "Everguard Life — Policy Document (Sample)",
+    "type": "policy",
+    "storageProvider": "cloudinary",
+    "fileUrl": "https://res.cloudinary.com/demo/raw/upload/sample/trustnest/life-policy.pdf",
+    "fileFormat": "pdf",
+    "fileSizeBytes": 265216
+  },
+  {
+    "ownerId": "sample-user-001",
+    "title": "Last Will and Testament (Sample)",
+    "type": "will",
+    "storageProvider": "cloudinary",
+    "fileUrl": "https://res.cloudinary.com/demo/raw/upload/sample/trustnest/will.pdf",
+    "fileFormat": "pdf",
+    "fileSizeBytes": 98304
+  }
+]
