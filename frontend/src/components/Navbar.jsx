@@ -1,25 +1,53 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiMenu, FiX } from 'react-icons/fi';
-import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 import Logo from './ui/Logo.jsx';
 import Button from './ui/Button.jsx';
+import Avatar from './ui/Avatar.jsx';
 import { useScrolled } from '../hooks/useScrolled.js';
+import { useAuth } from '../hooks/useAuth.js';
 import { siteConfig } from '../config/siteConfig.js';
 import { cn } from '../utils/cn.js';
 
 /**
  * Sticky, responsive top navigation. Becomes solid on scroll and collapses to
- * a slide-down menu on mobile. Auth actions are stubbed until the auth phase.
+ * a slide-down menu on mobile. Auth actions route to the login/signup pages, or
+ * to the user's account when already signed in.
  */
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const scrolled = useScrolled(24);
-
-  const notifyComingSoon = (feature) =>
-    toast(`${feature} arrives in the next phase.`, { icon: '🔒' });
+  const navigate = useNavigate();
+  const { isAuthenticated, user } = useAuth();
 
   const closeMenu = () => setOpen(false);
+
+  const go = (path) => {
+    closeMenu();
+    navigate(path);
+  };
+
+  const authActions = (
+    <>
+      <Button variant="ghost" onClick={() => go('/login')}>
+        Login
+      </Button>
+      <Button variant="secondary" onClick={() => go('/signup')}>
+        Sign Up
+      </Button>
+      <Button variant="accent" onClick={() => go('/signup')}>
+        Get Started
+      </Button>
+    </>
+  );
+
+  const accountActions = (
+    <Button variant="primary" onClick={() => go('/profile')}>
+      <Avatar user={user} size={22} className="!h-5 !w-5 text-[10px]" />
+      My account
+    </Button>
+  );
 
   return (
     <header
@@ -31,7 +59,7 @@ export default function Navbar() {
       )}
     >
       <nav className="section-container flex h-16 items-center justify-between">
-        <Logo />
+        <Logo to="/" />
 
         <ul className="hidden items-center gap-8 md:flex">
           {siteConfig.navLinks.map((link) => (
@@ -47,15 +75,7 @@ export default function Navbar() {
         </ul>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Button variant="ghost" onClick={() => notifyComingSoon('Login')}>
-            Login
-          </Button>
-          <Button variant="secondary" onClick={() => notifyComingSoon('Sign up')}>
-            Sign Up
-          </Button>
-          <Button variant="accent" onClick={() => notifyComingSoon('Onboarding')}>
-            Get Started
-          </Button>
+          {isAuthenticated ? accountActions : authActions}
         </div>
 
         <button
@@ -90,15 +110,7 @@ export default function Navbar() {
                 </a>
               ))}
               <div className="mt-2 flex flex-col gap-3">
-                <Button variant="ghost" onClick={() => notifyComingSoon('Login')}>
-                  Login
-                </Button>
-                <Button variant="secondary" onClick={() => notifyComingSoon('Sign up')}>
-                  Sign Up
-                </Button>
-                <Button variant="accent" onClick={() => notifyComingSoon('Onboarding')}>
-                  Get Started
-                </Button>
+                {isAuthenticated ? accountActions : authActions}
               </div>
             </div>
           </motion.div>

@@ -151,6 +151,41 @@ Run the backend first (default `http://localhost:5000`), then the frontend
 
 ---
 
+## Environment Setup
+
+All configuration is loaded **only** from environment variables — no secrets are
+hardcoded anywhere in the codebase. Each workspace ships a committed
+`.env.example` listing every variable it needs; your real `.env` files are
+git-ignored and must never be committed.
+
+Create your local env files by copying the examples:
+
+```bash
+# Backend
+cp backend/.env.example backend/.env
+
+# Frontend
+cp frontend/.env.example frontend/.env
+```
+
+Then open each `.env` and fill in real values (see the tables below and the
+[Firebase setup](#firebase-setup) section). Notes:
+
+- `.gitignore` excludes `.env`, `.env.*`, and `serviceAccountKey.json`; only the
+  `*.env.example` templates are tracked.
+- **Firebase Admin (backend)** credentials are read from environment variables
+  (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`) — the
+  server does **not** read a JSON key file, so nothing needs to be committed.
+  When you download a service-account key from the Firebase console, copy the
+  three fields into `backend/.env` (wrap the private key in quotes, keeping the
+  `\n` escapes). If you prefer to keep the raw JSON on disk locally, save it as
+  `backend/serviceAccountKey.json` — it is already git-ignored — and copy its
+  values into `.env`.
+- The apps **fail-soft**: with variables missing they still boot and the landing
+  page renders; features that need a given integration simply stay disabled.
+
+---
+
 ## Environment Variables
 
 Never commit `.env` files. Copy the provided `.env.example` in each workspace.
@@ -163,8 +198,10 @@ Never commit `.env` files. Copy the provided `.env.example` in each workspace.
 | `NODE_ENV`               | `development` / `production`                       |
 | `CORS_ORIGINS`           | Comma-separated allowed frontend origins           |
 | `MONGODB_URI`            | MongoDB Atlas connection string                    |
-| `JWT_SECRET`             | Secret used to sign/verify JWTs                    |
-| `JWT_EXPIRES_IN`         | Token lifetime (e.g. `7d`)                         |
+| `JWT_SECRET`             | Secret used to sign/verify access JWTs             |
+| `JWT_EXPIRES_IN`         | Access-token lifetime (default `1h`)               |
+| `JWT_REFRESH_SECRET`     | Refresh-token secret (falls back to `JWT_SECRET`)  |
+| `JWT_REFRESH_EXPIRES_IN` | Refresh-token lifetime (default `30d`)             |
 | `FIREBASE_PROJECT_ID`    | Firebase service-account project id                |
 | `FIREBASE_CLIENT_EMAIL`  | Firebase service-account client email              |
 | `FIREBASE_PRIVATE_KEY`   | Firebase service-account private key (`\n` escaped)|
@@ -178,10 +215,13 @@ Never commit `.env` files. Copy the provided `.env.example` in each workspace.
 
 | Variable                    | Description                        |
 | --------------------------- | ---------------------------------- |
-| `VITE_BACKEND_URL`          | Backend base URL (no trailing `/`) |
-| `VITE_FIREBASE_API_KEY`     | Firebase web API key               |
-| `VITE_FIREBASE_AUTH_DOMAIN` | Firebase auth domain               |
-| `VITE_FIREBASE_PROJECT_ID`  | Firebase project id                |
+| `VITE_BACKEND_URL`                 | Backend base URL (no trailing `/`) |
+| `VITE_FIREBASE_API_KEY`            | Firebase web API key               |
+| `VITE_FIREBASE_AUTH_DOMAIN`        | Firebase auth domain               |
+| `VITE_FIREBASE_PROJECT_ID`         | Firebase project id                |
+| `VITE_FIREBASE_STORAGE_BUCKET`     | Firebase storage bucket (optional) |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID`| Firebase sender id (optional)      |
+| `VITE_FIREBASE_APP_ID`             | Firebase web app id                |
 
 ---
 
@@ -204,13 +244,72 @@ The seed is idempotent: it clears the sample owner's records before inserting.
 
 Base path: `/api/v1`
 
-| Method | Endpoint             | Description                                  |
-| ------ | -------------------- | -------------------------------------------- |
-| `GET`  | `/api/v1`            | API welcome/version info                     |
-| `GET`  | `/api/v1/health`     | Health + integration status (db/firebase/…)  |
+| Method   | Endpoint               | Auth   | Description                                  |
+| -------- | ---------------------- | ------ | -------------------------------------------- |
+| `GET`    | `/api/v1`              | —      | API welcome/version info                     |
+| `GET`    | `/api/v1/health`       | —      | Health + integration status (db/firebase/…)  |
+| `POST`   | `/api/v1/auth/signup`  | —      | Register (exchanges a Firebase ID token)     |
+| `POST`   | `/api/v1/auth/login`   | —      | Email/password login                         |
+| `POST`   | `/api/v1/auth/google`  | —      | Google sign-in / auto-provision              |
+| `POST`   | `/api/v1/auth/verify`  | —      | Sync email-verification status               |
+| `POST`   | `/api/v1/auth/refresh` | —      | Exchange a refresh token for a new access token |
+| `GET`    | `/api/v1/auth/profile` | Bearer | Current user profile                         |
+| `PATCH`  | `/api/v1/auth/profile` | Bearer | Update profile (name, avatar)                |
+| `POST`   | `/api/v1/auth/logout`  | Bearer | Logout (client clears tokens)                |
+| `DELETE` | `/api/v1/auth/delete`  | Bearer | Delete account (local + Firebase)            |
 
-Feature routers (assets, beneficiaries, documents, AI guidance, auth) are added
-in later phases.
+Feature routers (assets, beneficiaries, documents, AI guidance) are added in
+later phases.
+
+### Frontend routes
+
+| Route              | Access        | Description                          |
+| ------------------ | ------------- | ------------------------------------ |
+| `/`                | Public        | Landing page                         |
+| `/login`           | Guest only    | Login                                |
+| `/signup`          | Guest only    | Signup                               |
+| `/forgot-password` | Guest only    | Password reset request               |
+| `/verify-email`    | Authenticated | Email verification gate              |
+| `/profile`         | Verified user | Profile page                         |
+| `/settings`        | Verified user | Settings (theme, notifications, …)   |
+
+---
+
+## Authentication
+
+TrustNest uses **Firebase Authentication** for identity and **backend-issued
+JWTs** to authorize API calls.
+
+**Flow**
+
+1. The client authenticates with Firebase (email/password or Google) and gets a
+   Firebase **ID token**.
+2. It sends that token to the backend (`/auth/signup`, `/auth/login`,
+   `/auth/google`), which verifies it with the Firebase Admin SDK, upserts the
+   user in the `users` collection, and returns an **access token** (short-lived)
+   and a **refresh token**.
+3. The access token is attached to every API request; on expiry the client
+   transparently exchanges the refresh token at `/auth/refresh`.
+
+**Features:** email/password signup & login, Google sign-in, email verification
+gate, forgot-password (Firebase reset email), persistent login ("remember me"),
+protected routes, profile & settings, and account deletion.
+
+### Firebase setup
+
+**Client (web app)** — Firebase Console → Project settings → *Your apps* → Web
+app. Copy the config into `frontend/.env` (`VITE_FIREBASE_*`). Enable the
+**Email/Password** and **Google** providers under Authentication → Sign-in
+method, and add your dev/prod domains to *Authorized domains*.
+
+**Server (Admin SDK)** — Project settings → *Service accounts* → *Generate new
+private key*. Put `project_id`, `client_email`, and `private_key` into
+`backend/.env` as `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, and
+`FIREBASE_PRIVATE_KEY` (wrap the key in quotes and keep the `\n` escapes).
+
+Also set `JWT_SECRET` (and optionally `JWT_REFRESH_SECRET`) and `MONGODB_URI`.
+Without Firebase configured, the app still builds and the landing page renders;
+auth actions surface a friendly "not configured" message.
 
 ---
 
@@ -233,12 +332,15 @@ in later phases.
 
 ## Roadmap
 
-This phase delivers project setup, folder structure, integration configuration,
-the backend API base, and a complete landing page. Upcoming phases:
+- ✅ **Phase 1** — project setup, folder structure, integration configuration,
+  the backend API base, and a complete landing page.
+- ✅ **Phase 2 — Authentication & User Management** — Firebase + JWT auth,
+  protected routes, profile & settings.
 
-1. **Authentication** — Firebase + JWT sign up / login
-2. **Dashboard** — asset, document and beneficiary management
-3. **AI Claim Guidance** — Gemini-powered, step-by-step assistance
-4. **Sharing & access control** — beneficiary access workflows
+Upcoming phases:
 
-> Do not proceed to authentication until instructed.
+1. **Dashboard** — asset, document and beneficiary management
+2. **AI Claim Guidance** — Gemini-powered, step-by-step assistance
+3. **Sharing & access control** — beneficiary access workflows
+
+> Dashboard development has not started yet — do not proceed until instructed.

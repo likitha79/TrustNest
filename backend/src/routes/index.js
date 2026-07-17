@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import healthRoutes from './health.routes.js';
+import authRoutes from './auth.routes.js';
 
 /**
  * API v1 router. New feature routers (assets, beneficiaries, documents, ai…)
@@ -17,5 +18,6 @@ router.get('/', (_req, res) => {
 });
 
 router.use('/health', healthRoutes);
+router.use('/auth', authRoutes);
 
 export default router;
