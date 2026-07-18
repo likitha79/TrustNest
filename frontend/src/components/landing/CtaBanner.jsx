@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { FiArrowRight } from 'react-icons/fi';
-import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 import Button from '../ui/Button.jsx';
 import { fadeInUp, viewportOnce } from '../../animations/variants.js';
 
@@ -8,6 +8,8 @@ import { fadeInUp, viewportOnce } from '../../animations/variants.js';
  * Closing call-to-action banner before the footer.
  */
 export default function CtaBanner() {
+  const navigate = useNavigate();
+
   return (
     <section className="bg-white py-16">
       <div className="section-container">
@@ -30,7 +32,7 @@ export default function CtaBanner() {
               <Button
                 variant="accent"
                 className="px-7 py-3 text-base"
-                onClick={() => toast('Onboarding arrives in the next phase.', { icon: '🔒' })}
+                onClick={() => navigate('/signup')}
               >
                 Get Started <FiArrowRight className="h-4 w-4" />
               </Button>

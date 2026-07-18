@@ -6,7 +6,7 @@ export const siteConfig = {
   name: 'TrustNest',
   tagline: 'Protect Today. Support Tomorrow.',
   description:
-    'A secure AI-powered digital vault to organize financial assets, store important documents, nominate beneficiaries, and guide loved ones when it matters most.',
+    "Store important financial documents, organise assets, receive reminders, manage nominees, and help your family stay prepared for emergencies.",
   navLinks: [
     { label: 'Features', href: '#features' },
     { label: 'How It Works', href: '#how-it-works' },
