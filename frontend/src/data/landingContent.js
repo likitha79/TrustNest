@@ -2,7 +2,7 @@ import {
   FiShield,
   FiUsers,
   FiFileText,
-  FiCpu,
+  FiBell,
   FiLock,
   FiPieChart,
 } from 'react-icons/fi';
@@ -32,10 +32,10 @@ export const features = [
       'Nominate the people you trust and define how your legacy is shared — clearly and in advance.',
   },
   {
-    icon: FiCpu,
-    title: 'AI Claim Guidance',
+    icon: FiBell,
+    title: 'Reminders & Claim Guidance',
     description:
-      'Gemini-powered, step-by-step guidance helps your family navigate claims during difficult moments.',
+      'Timely reminders keep nominees and renewals up to date, and clear step-by-step guidance helps your family navigate claims during difficult moments.',
   },
   {
     icon: FiLock,
@@ -70,7 +70,7 @@ export const steps = [
   {
     number: '04',
     title: 'Rest assured',
-    description: 'If the unexpected happens, loved ones get AI-guided support.',
+    description: 'If the unexpected happens, loved ones get clear, step-by-step guided support.',
   },
 ];
 
@@ -105,7 +105,7 @@ export const testimonials = [
     name: 'Daniel Osei',
     role: 'Small Business Owner',
     quote:
-      'Setting up beneficiaries was effortless. The AI claim guidance is genuinely thoughtful and reassuring.',
+      'Setting up nominees was effortless, and the claim guidance is genuinely thoughtful and reassuring.',
     initials: 'DO',
   },
   {
@@ -129,9 +129,9 @@ export const faqs = [
       'This hackathon version uses fictional sample data only. The architecture is production-ready, so real documents and data can be added later without changing the application.',
   },
   {
-    question: 'How does the AI claim guidance work?',
+    question: 'How does claim guidance work?',
     answer:
-      'TrustNest uses the Google Gemini API to generate clear, empathetic, step-by-step guidance tailored to each asset type, helping beneficiaries file claims.',
+      'TrustNest provides clear, empathetic, step-by-step guidance tailored to each asset type, helping your family know exactly what to do and which documents they need to file a claim.',
   },
   {
     question: 'Who can access my vault?',
@@ -145,9 +145,10 @@ export const faqs = [
   },
 ];
 
-export const trustStats = [
-  { value: '256-bit', label: 'Encryption' },
-  { value: '6+', label: 'Asset categories' },
-  { value: '24/7', label: 'AI guidance' },
-  { value: '100%', label: 'Data ownership' },
+/** Capability indicators (not usage metrics) shown as trust chips in the hero. */
+export const trustBadges = [
+  { icon: FiLock, label: 'Bank-grade encryption' },
+  { icon: FiUsers, label: 'Nominee ready' },
+  { icon: FiBell, label: 'Smart reminders' },
+  { icon: FiShield, label: 'You own your data' },
 ];
